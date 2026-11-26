@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <title>MaksIT - Onboarding Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f3f5;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 25px;
+            background: #2463eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>MaksIT - Onboarding Form</h2>
+
+    <form id="userForm">
+
+        <label>Förnamn</label>
+        <input type="text" id="firstName" required>
+
+        <label>Efternamn</label>
+        <input type="text" id="lastName" required>
+
+        <label>Kontotyp</label>
+        <select id="accountType" required>
+            <option value="Standard">Standard</option>
+            <option value="Administration">Administration</option>
+        </select>
+
+        <label>Avdelning</label>
+        <select id="department" required>
+            <option value="">Välj avdelning</option>
+            <option value="HR">HR</option>
+            <option value="Ekonomi">Ekonomi</option>
+            <option value="Ledning">Ledning</option>
+            <option value="IT">IT</option>
+        </select>
+
+        <label>Roll</label>
+        <select id="role" required>
+            <option value="">Välj avdelning först</option>
+        </select>
+
+        <label>Ansvarig chef</label>
+        <input type="text" id="manager" required>
+
+        <button type="submit">Exportera JSON</button>
+
+    </form>
+</div>
+
+<script>
+const roles = {
+    IT: ["Supporttekniker", "Natverksadministratorer"],
+    HR: ["HR-assistenter", "HR-specialister"],
+    Ekonomi: ["Ekonomiassistenter", "Ekonomer"],
+    Ledning: ["Teamledare", "Avdelningschefer"]
+};
+
+const department = document.getElementById("department");
+const role = document.getElementById("role");
+
+department.addEventListener("change", function () {
+    role.innerHTML = '<option value="">Välj roll</option>';
+
+    roles[this.value].forEach(function (item) {
+        const option = document.createElement("option");
+        option.value = item;
+        option.textContent = item;
+        role.appendChild(option);
+    });
+});
+
+document.getElementById("userForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const user = {
+        firstName: document.getElementById("firstName").value.trim(),
+        lastName: document.getElementById("lastName").value.trim(),
+        accountType: document.getElementById("accountType").value,
+        department: department.value,
+        role: role.value,
+        manager: document.getElementById("manager").value.trim()
+    };
+
+    const json = JSON.stringify(user, null, 4);
+
+    const blob = new Blob([json], {
+        type: "application/json"
+    });
+
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "users.json";
+    link.click();
+
+    URL.revokeObjectURL(link.href);
+});
+</script>
+
+</body>
+</html>
